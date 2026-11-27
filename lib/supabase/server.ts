@@ -11,7 +11,13 @@ export async function supabaseServer() {
         getAll() {
           return store.getAll();
         },
-        setAll(cookiesToSet) {
+        setAll(
+          cookiesToSet: Array<{
+            name: string;
+            value: string;
+            options?: Record<string, unknown>;
+          }>
+        ) {
           try {
             cookiesToSet.forEach(({ name, value, options }) =>
               store.set(name, value, options)
