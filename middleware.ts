@@ -14,7 +14,7 @@ export async function middleware(req: NextRequest) {
           list: Array<{
             name: string;
             value: string;
-            options?: Record<string, unknown>;
+            options?: Parameters<typeof res.cookies.set>[2];
           }>
         ) => {
           list.forEach(({ name, value }) => req.cookies.set(name, value));
@@ -26,11 +26,12 @@ export async function middleware(req: NextRequest) {
       },
     }
   );
+
   const {
     data: { user },
   } = await sb.auth.getUser();
   const p = req.nextUrl.pathname;
-  if (!user && p !== '/admin/login') {
+  if (!user && p.startsWith('/admin')) {
     return NextResponse.redirect(new URL('/admin/login', req.url));
   }
   return res;
