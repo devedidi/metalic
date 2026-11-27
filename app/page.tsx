@@ -11,8 +11,10 @@ function safeTranslate(
 ): string {
   try {
     const input =
-      value && typeof value === 'object' ? value : { en: fallback, ar: fallback };
-    const result = tr(input as any, lang);
+      value && typeof value === 'object'
+        ? value
+        : { en: fallback, ar: fallback };
+    const result = tr(input as never, lang);
     return typeof result === 'string' && result.length > 0 ? result : fallback;
   } catch {
     return fallback;
@@ -38,7 +40,7 @@ export default async function Home() {
 
   const cookieStore = await cookies();
   const rawCookieLang = cookieStore.get('lang')?.value;
-  const c = typeof rawCookieLang === 'string' ? rawCookieLang : undefined;
+  const cookieLang = typeof rawCookieLang === 'string' ? rawCookieLang : undefined;
 
   const activeLangs = Array.isArray(s.active_langs)
     ? s.active_langs.filter((item): item is string => typeof item === 'string')
@@ -49,18 +51,23 @@ export default async function Home() {
       ? s.default_lang
       : 'en';
 
-  const lang = c && activeLangs.includes(c) ? c : defaultLang;
+  const lang =
+    cookieLang && activeLangs.includes(cookieLang) ? cookieLang : defaultLang;
 
   const storeName = safeTranslate(s.name, lang, 'Store');
   const slogan = safeTranslate(s.slogan, lang, '');
   const poweredByText = safeTranslate(s.powered_by_text, lang, '');
+  const logoUrl =
+    typeof s.logo_url === 'string' && s.logo_url.length > 0
+      ? s.logo_url
+      : null;
 
   return (
     <main className="mx-auto max-w-xl p-8 text-center">
-      {typeof s.logo_url === 'string' && s.logo_url.length > 0 && (
+      {logoUrl && (
         <img
-          src={s.logo_url}
-          alt=""
+          src={logoUrl}
+          alt={storeName}
           className="mx-auto mb-4 h-24 w-24 rounded-full object-cover"
         />
       )}
