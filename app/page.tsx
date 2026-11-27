@@ -2,7 +2,8 @@ import { cookies } from 'next/headers';
 import { getSettings } from '@/lib/data';
 import { tr } from '@/lib/i18n';
 
-// Temporary home: proves the DB → UI connection. Replaced by the full menu in step 2.
+export const dynamic = 'force-dynamic';
+
 export default async function Home() {
   const s = await getSettings();
 
@@ -14,9 +15,11 @@ export default async function Home() {
     );
   }
 
-  const c = (await cookies()).get('lang')?.value;
+  const cookieStore = await cookies();
+  const c = cookieStore.get('lang')?.value;
   const activeLangs = Array.isArray(s.active_langs) ? s.active_langs : [];
-  const lang = c && activeLangs.includes(c as any) ? c : (s.default_lang ?? 'en');
+  const defaultLang = s.default_lang || 'en';
+  const lang = c && activeLangs.includes(c as any) ? c : defaultLang;
 
   return (
     <main className="mx-auto max-w-xl p-8 text-center">
@@ -27,10 +30,16 @@ export default async function Home() {
           className="mx-auto mb-4 h-24 w-24 rounded-full object-cover"
         />
       )}
-      <h1 className="text-3xl font-bold text-primary">{tr(s.name, lang)}</h1>
-      <p className="mt-2 opacity-70">{tr(s.slogan, lang)}</p>
+      <h1 className="text-3xl font-bold text-primary">
+        {tr(s.name ?? { en: 'Store' }, lang)}
+      </h1>
+      <p className="mt-2 opacity-70">
+        {tr(s.slogan ?? { en: '' }, lang)}
+      </p>
       {s.show_powered_by && (
-        <p className="mt-10 text-xs opacity-50">{tr(s.powered_by_text, lang)}</p>
+        <p className="mt-10 text-xs opacity-50">
+          {tr(s.powered_by_text ?? { en: '' }, lang)}
+        </p>
       )}
     </main>
   );
